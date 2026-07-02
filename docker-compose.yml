@@ -1,0 +1,23 @@
+version: "3.9"
+
+services:
+  collections:
+    build: .
+    container_name: celo-collections
+    ports:
+      - "50055:50055"
+    environment:
+      NODE_ENV: production
+      GRPC_PORT: 50055
+      DB_HOST: celo-platform-postgres
+      DB_PORT: 5432
+      DB_NAME: celo_platform
+      DB_USER: postgres
+      DB_PASSWORD: password
+      NOTIFICATION_SERVICE_ADDR: celo-notification:50057
+    networks:
+      - celo-network
+
+networks:
+  celo-network:
+    external: true

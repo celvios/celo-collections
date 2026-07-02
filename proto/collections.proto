@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package collections;
+
+service CollectionsService {
+  rpc GetAgingReport(AgingReportRequest)         returns (AgingReportResponse);
+  rpc GetReceivablesDashboard(DashboardRequest)  returns (DashboardResponse);
+  rpc GetCashFlowForecast(ForecastRequest)       returns (ForecastResponse);
+  rpc SendManualReminder(ReminderRequest)        returns (ReminderResponse);
+  rpc GetOverdueInvoices(OverdueRequest)         returns (OverdueResponse);
+}
+
+message AgingReportRequest {
+  string business_id = 1;
+  string currency    = 2;
+}
+
+message AgingBucket {
+  string label       = 1; // "0-30 days", "31-60 days" etc
+  int32  count       = 2;
+  double amount      = 3;
+  string currency    = 4;
+}
+
+message AgingReportResponse {
+  string business_id        = 1;
+  repeated AgingBucket buckets = 2;
+  double total_outstanding  = 3;
+  string currency           = 4;
+  string generated_at       = 5;
+}
+
+message DashboardRequest {
+  string business_id = 1;
+  string currency    = 2;
+}
+
+message DashboardResponse {
+  double total_invoiced    = 1;
+  double total_collected   = 2;
+  double total_outstanding = 3;
+  double total_overdue     = 4;
+  double collection_rate   = 5;
+  int32  invoices_sent     = 6;
+  int32  invoices_paid     = 7;
+  int32  invoices_overdue  = 8;
+  string currency          = 9;
+}
+
+message ForecastRequest {
+  string business_id = 1;
+  int32  days        = 2; // forecast horizon
+  string currency    = 3;
+}
+
+message ForecastDay {
+  string date           = 1;
+  double expected_amount = 2;
+  int32  invoice_count  = 3;
+}
+
+message ForecastResponse {
+  repeated ForecastDay days = 1;
+  double total_expected     = 2;
+  string currency           = 3;
+}
+
+message ReminderRequest {
+  string invoice_id  = 1;
+  string business_id = 2;
+}
+
+message ReminderResponse {
+  bool   success = 1;
+  string message = 2;
+}
+
+message OverdueRequest {
+  string business_id = 1;
+  int32  limit       = 2;
+  int32  offset      = 3;
+}
+
+message OverdueInvoice {
+  string id             = 1;
+  string invoice_number = 2;
+  string contact_name   = 3;
+  double amount         = 4;
+  string currency       = 5;
+  string due_date       = 6;
+  int32  days_overdue   = 7;
+}
+
+message OverdueResponse {
+  repeated OverdueInvoice invoices = 1;
+  int32 total                      = 2;
+}
